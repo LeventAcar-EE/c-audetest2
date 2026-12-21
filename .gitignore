@@ -1,0 +1,17 @@
+**/build/
+**/Debug/
+**/Release/
+**/cmake-build-*/
+.metadata/
+.settings/
+*.elf
+*.bin
+*.hex
+*.map
+*.o
+*.d
+*.su
+*.cyclo
+*.launch
+.idea/
+.vscode/
