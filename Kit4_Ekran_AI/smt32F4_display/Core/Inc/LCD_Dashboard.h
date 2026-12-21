@@ -12,6 +12,7 @@ void dashboard_SetSpeed(uint16_t speed);
 void dashboard_SetSteeringAngle(int16_t angle);
 void dashboard_SetWheelAngles(int16_t left_angle, int16_t right_angle);
 void dashboard_SetCanDebug(uint32_t rx_count, uint8_t bus_off, uint8_t err_warn, uint8_t rec);
+void dashboard_SetCanTxDebug(uint32_t tx_ok, uint8_t tec, uint8_t lec);
 void dashboard_UpdateDisplay(void);
 
 #endif // SMT32F4_DISPLAY_LCD_DASHBOARD_H

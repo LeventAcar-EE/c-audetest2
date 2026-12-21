@@ -15,6 +15,7 @@ static volatile uint8_t      s_head = 0U;
 static volatile uint8_t      s_tail = 0U;
 static volatile uint32_t     s_rx_overflow = 0U;
 static volatile uint32_t     s_rx_irq_count = 0U;
+static volatile uint32_t     s_tx_ok_count  = 0U;
 
 HAL_StatusTypeDef CanComm_Init(CAN_HandleTypeDef *hcan)
 {
@@ -143,6 +144,14 @@ void CanComm_GetErrorState(CanErrorState_t *out_err)
     out_err->rec           = (uint8_t)((esr & CAN_ESR_REC_Msk) >> CAN_ESR_REC_Pos);
     out_err->rx_overflow   = s_rx_overflow;
     out_err->rx_irq_count  = s_rx_irq_count;
+    out_err->lec           = (uint8_t)((esr & CAN_ESR_LEC_Msk) >> CAN_ESR_LEC_Pos);
+
+    /* TX kesmesi kullanmadan: TSR'deki tamamlanan mailbox'lari yokla ve TXOK olanlari say */
+    uint32_t tsr = s_hcan->Instance->TSR;
+    if (tsr & CAN_TSR_RQCP0) { if (tsr & CAN_TSR_TXOK0) { s_tx_ok_count++; } s_hcan->Instance->TSR = CAN_TSR_RQCP0; }
+    if (tsr & CAN_TSR_RQCP1) { if (tsr & CAN_TSR_TXOK1) { s_tx_ok_count++; } s_hcan->Instance->TSR = CAN_TSR_RQCP1; }
+    if (tsr & CAN_TSR_RQCP2) { if (tsr & CAN_TSR_TXOK2) { s_tx_ok_count++; } s_hcan->Instance->TSR = CAN_TSR_RQCP2; }
+    out_err->tx_ok_count   = s_tx_ok_count;
 }
 
 void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)

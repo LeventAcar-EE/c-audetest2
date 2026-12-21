@@ -38,6 +38,11 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+/* CAN hat testi: 1 iken Kit4 her 100 ms'de 0x400 ID'li bir frame gonderir ve
+ * LCD'de "TX:<basarili> T<TEC> L<LEC>" satirini gosterir. Normal calismada 0 yapin. */
+#define KIT4_CAN_TX_TEST      1U
+#define KIT4_TEST_CAN_ID      0x400U
+#define KIT4_TEST_PERIOD_MS   100U
 
 /* USER CODE END PD */
 
@@ -124,6 +129,21 @@ int main(void)
     CanErrorState_t can_err = {0};
     CanComm_GetErrorState(&can_err);
     dashboard_SetCanDebug(can_err.rx_irq_count, can_err.bus_off, can_err.error_warning, can_err.rec);
+    dashboard_SetCanTxDebug(can_err.tx_ok_count, can_err.tec, can_err.lec);
+
+#if KIT4_CAN_TX_TEST
+    {
+      static uint32_t last_test_tx = 0U;
+      static uint8_t  test_cnt     = 0U;
+      uint32_t now_ms = HAL_GetTick();
+      if ((now_ms - last_test_tx) >= KIT4_TEST_PERIOD_MS) {
+        last_test_tx = now_ms;
+        uint8_t d[8] = {0x4BU, 0x49U, 0x54U, 0x34U, 0U, 0U, test_cnt++, 0U}; /* "KIT4" + sayac */
+        d[7] = SbwProto_Checksum(d);
+        (void)CanComm_Send(KIT4_TEST_CAN_ID, d, 8U);
+      }
+    }
+#endif
 
     dashboard_SetSteeringAngle((int16_t)(g_vehicle.steer_cmd.steer_angle_x10 / 10));
     if (g_vehicle.has_drive_fb) {

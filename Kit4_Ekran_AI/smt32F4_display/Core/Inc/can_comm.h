@@ -39,8 +39,10 @@ typedef struct
     uint8_t  error_warning;
     uint8_t  tec;
     uint8_t  rec;
+    uint8_t  lec;          /* ESR.LEC: son hata kodu (0 yok,1 stuff,2 form,3 ACK,4 bit1,5 bit0,6 CRC) */
     uint32_t rx_overflow;
     uint32_t rx_irq_count;
+    uint32_t tx_ok_count;  /* ACK alip basariyla giden frame sayisi */
 } CanErrorState_t;
 
 HAL_StatusTypeDef CanComm_Init(CAN_HandleTypeDef *hcan);

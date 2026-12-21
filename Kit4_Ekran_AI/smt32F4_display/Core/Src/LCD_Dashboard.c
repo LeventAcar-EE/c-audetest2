@@ -77,6 +77,12 @@ typedef struct
     uint8_t  prev_dbg_flags;
     uint8_t  prev_dbg_rec;
     uint32_t last_dbg_tick;
+    uint32_t dbg_tx_ok;
+    uint8_t  dbg_tec;
+    uint8_t  dbg_lec;
+    uint32_t prev_dbg_tx_ok;
+    uint8_t  prev_dbg_tec;
+    uint8_t  prev_dbg_lec;
 
     uint32_t last_anim_tick;
 } dashboard_State;
@@ -363,6 +369,9 @@ void dashboard_Init(void)
     dash.prev_dbg_rx    = 0xFFFFFFFFU;
     dash.prev_dbg_flags = 0xFFU;
     dash.prev_dbg_rec   = 0xFFU;
+    dash.prev_dbg_tx_ok = 0xFFFFFFFFU;
+    dash.prev_dbg_tec   = 0xFFU;
+    dash.prev_dbg_lec   = 0xFFU;
 }
 
 static void dashboard_UpdateSpeed(void)
@@ -502,12 +511,41 @@ void dashboard_SetCanDebug(uint32_t rx_count, uint8_t bus_off, uint8_t err_warn,
     dash.dbg_rec      = rec;
 }
 
+void dashboard_SetCanTxDebug(uint32_t tx_ok, uint8_t tec, uint8_t lec)
+{
+    dash.dbg_tx_ok = tx_ok;
+    dash.dbg_tec   = tec;
+    dash.dbg_lec   = lec;
+}
+
+/* Ikinci teshis satiri: Kit4'un kendi gonderimi. "TX:sayi T:TEC L:LEC"
+ *  L0 = hata yok, L3 = ACK yok (karsi taraf duymuyor), L4/L5 = bit hatasi (kendi TX/RX hatti bozuk) */
+static void dashboard_UpdateCanTxDebug(void)
+{
+    if (dash.dbg_tx_ok == dash.prev_dbg_tx_ok &&
+        dash.dbg_tec == dash.prev_dbg_tec &&
+        dash.dbg_lec == dash.prev_dbg_lec)
+    {
+        return;
+    }
+    dash.prev_dbg_tx_ok = dash.dbg_tx_ok;
+    dash.prev_dbg_tec   = dash.dbg_tec;
+    dash.prev_dbg_lec   = dash.dbg_lec;
+
+    char buf[17];
+    uint16_t color = (dash.dbg_lec == 0U || dash.dbg_lec == 7U) ? ST7735_GREEN : ST7735_YELLOW;
+    snprintf(buf, sizeof(buf), "TX:%4lu T%3u L%u",
+             (unsigned long)(dash.dbg_tx_ok % 10000U), (unsigned)dash.dbg_tec, (unsigned)(dash.dbg_lec & 7U));
+    ST7735_DrawString(4, 108, buf, color, ST7735_BLACK, 1);
+}
+
 static void dashboard_UpdateCanDebug(uint32_t now)
 {
     if ((now - dash.last_dbg_tick) < 200U) {
         return;
     }
     dash.last_dbg_tick = now;
+    dashboard_UpdateCanTxDebug();
 
     uint8_t flags = (uint8_t)((dash.dbg_bus_off ? 2U : 0U) | (dash.dbg_err_warn ? 1U : 0U));
     if (dash.dbg_rx_count == dash.prev_dbg_rx &&
