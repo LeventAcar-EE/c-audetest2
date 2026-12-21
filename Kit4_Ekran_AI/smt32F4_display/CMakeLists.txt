@@ -39,7 +39,9 @@ add_executable(${CMAKE_PROJECT_NAME}
         Core/Src/LCD_Dashboard.c
         Core/Inc/LCD_Dashboard.h
         Core/Src/can_comm.c
-        Core/Inc/can_comm.h)
+        Core/Inc/can_comm.h
+        Core/Src/can_test.c
+        Core/Inc/can_test.h)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)

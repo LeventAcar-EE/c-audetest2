@@ -27,6 +27,7 @@
 /* USER CODE BEGIN Includes */
 #include "actuators.h" // Servo ve TT motor surucu modulu
 #include "can_comm.h"  // CAN haberlesme ve kesme modulu
+#include "can_test.h"  // Basit CAN testi
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -36,6 +37,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+/* 1: sadece basit CAN testi calisir (can_test.c), 0: normal uygulama */
+#define CAN_TEST_MODE  1U
 #define SPEED_DISK_SLOTS      20U     /* Enkoder diskindeki delik/yarık sayısı */
 #define SPEED_CALC_PERIOD_MS  500U    /* 500 ms'de bir RPM / km/h hesabı */
 #define SPEED_DEBOUNCE_MS     4U      /* Elektriksel gürültü filtresi */
@@ -104,6 +107,9 @@ int main(void)
   MX_TIM3_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
+#if CAN_TEST_MODE
+  CanTest_Run(&hcan);   // geri donmez
+#endif
 
   Actuators_Init(); // PWM kanallarini baslat, servolari 90 dereceye al, motorlari durdur
   CAN_Comm_Init();  // CAN filtresini ve RX0 kesmesini aktif et

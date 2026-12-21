@@ -28,6 +28,7 @@
 #include "st7735.h"
 #include "LCD_Dashboard.h"
 #include "can_comm.h"
+#include "can_test.h"  // Basit CAN testi
 
 /* USER CODE END Includes */
 
@@ -38,6 +39,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+/* 1: sadece basit CAN testi calisir (can_test.c), 0: normal uygulama */
+#define CAN_TEST_MODE  1U
 /* CAN hat testi: 1 iken Kit4 her 100 ms'de 0x400 ID'li bir frame gonderir ve
  * LCD'de "TX:<basarili> T<TEC> L<LEC>" satirini gosterir. Normal calismada 0 yapin. */
 #define KIT4_CAN_TX_TEST      1U
@@ -101,6 +104,9 @@ int main(void)
   MX_SPI1_Init();
   MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
+#if CAN_TEST_MODE
+  CanTest_Run(&hcan1);   // geri donmez
+#endif
 
   dashboard_Init();
   if (CanComm_Init(&hcan1) != HAL_OK)
